@@ -21,7 +21,6 @@ export default function GamePlay({game}:{game:GameInfo}){
  const [round,setRound]=useState(1)
  const [note,setNote]=useState('Tekan mulai dan mainkan!')
  const [running,setRunning]=useState(false)
- const [target,setTarget]=useState(randomTarget())
  const [deck,setDeck]=useState(makeDeck)
  const [flipped,setFlipped]=useState<number[]>([])
  const [matched,setMatched]=useState<number[]>([])
@@ -38,7 +37,7 @@ export default function GamePlay({game}:{game:GameInfo}){
  const [sequence,setSequence]=useState<number[]>([])
  const [inputSequence,setInputSequence]=useState<number[]>([])
  const currentQuestion=questions[question%questions.length]
- const reset=()=>{setScore(0);setRound(1);setNote('Game baru dimulai!');setRunning(false);setTarget(randomTarget());setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setTurn(1);setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
+ const reset=()=>{setScore(0);setRound(1);setNote('Game baru dimulai!');setRunning(false);setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setTurn(1);setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
  const chooseAnswer=(i:number)=>{if(i===currentQuestion.correct){setScore(s=>s+20);setNote('Benar! +20 poin')}else setNote('Belum tepat. Coba soal berikutnya.');setQuestion(q=>q+1);setRound(r=>r+1)}
  const flip=(i:number)=>{if(matched.includes(i)||flipped.includes(i)||flipped.length>=2)return;const next=[...flipped,i];setFlipped(next);if(next.length===2){if(deck[next[0]]===deck[next[1]]){setMatched(m=>[...m,...next]);setScore(s=>s+15);setNote('Pasangan ditemukan! +15 poin');setFlipped([])}else{setNote('Belum cocok, coba pasangan lain.');window.setTimeout(()=>setFlipped([]),650)}}}
  const dropPiece=(col:number)=>{if(!running&&board.some(Boolean)===false)setRunning(true);const next=[...board];let slot=-1;for(let row=5;row>=0;row--){const idx=row*7+col;if(!next[idx]){slot=idx;break}}if(slot<0)return;next[slot]=turn;setBoard(next);const won=winLines.some(line=>line.every(i=>next[i]===turn));if(won){setNote(turn===1?'Kamu menang! +50 poin':'Komputer menang. Coba lagi.');if(turn===1)setScore(s=>s+50);setRunning(false);return}setTurn(turn===1?2:1);if(turn===1){const available=Array.from({length:7},(_,c)=>c).filter(c=>next[c]===0);if(available.length){const cpu=available[Math.floor(Math.random()*available.length)];let pos=-1;for(let row=5;row>=0;row--){const idx=row*7+cpu;if(!next[idx]){pos=idx;break}}if(pos>=0){next[pos]=2;setBoard(next);setTurn(1)}}}setRound(r=>r+1)}
