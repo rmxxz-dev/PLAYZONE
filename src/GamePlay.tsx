@@ -104,8 +104,10 @@ export default function GamePlay({game}:{game:GameInfo}){
   content=<><p className="game-instructions">{ticNote}</p><div className="tic-board">{ticBoard.map((v,i)=><button key={i} className="tic-cell" disabled={!!v||ticDone} onClick={()=>playTicTacToe(i)}>{v===1?'✕':v===2?'○':''}</button>)}</div>{ticDone&&<button className="filter active" onClick={reset}>Main lagi</button>}</>
  }else if(game.title==='Connect Four'){
   content=<><p className="game-instructions">Pilih kolom. Susun empat keping secara horizontal, vertikal, atau diagonal. Kamu 🔴, komputer 🟡.</p><div className="connect-board">{board.map((v,i)=><button key={i} disabled={connectDone||!!v} onClick={()=>dropConnectPiece(i%7)} className={'connect-cell '+(v===1?'red':v===2?'yellow':'')}>{v===1?'●':v===2?'●':''}</button>)}</div>{connectDone&&<button className="filter active" onClick={reset}>Main lagi</button>}</>
- }else if(game.title==='Memory Flip'||mode==='Puzzle'){
+ }else if(game.title==='Memory Flip'){
   content=<><p className="game-instructions">{note} · Pasangan: {matched.length/2}/8</p><div className="memory-board">{cardGrid.map(({v,i})=><button key={i} className={'memory-card '+(matched.includes(i)?'matched':'')} onClick={()=>flip(i)}>{matched.includes(i)||flipped.includes(i)?v:'?'}</button>)}</div><button className="filter" onClick={()=>{setDeck(makeDeck());setFlipped([]);setMatched([]);setNote('Papan baru siap!')}}>Acak papan</button></>
+ }else if(mode==='Puzzle'){
+  content=<><p className="game-instructions">{game.description}</p><div className="target-number">{game.emoji}</div><div className="choice-row">{['Mulai','Coba lagi','Bonus'].map((choice,i)=><button className="choice-button" key={choice} onClick={()=>{setScore(v=>v+5*(i+1));setRound(r=>r+1);setNote(choice+' · +'+(5*(i+1))+' poin')}}>{['▶️','🔁','⭐'][i]}<small>{choice}</small></button>)}</div><p className="game-score">Pratinjau interaksi · mekanik lengkap disiapkan pada tahap gameplay.</p></>
  }else if(mode==='Brain'){
   content=<><p className="game-instructions">{currentQuestion.q}</p><div className="quiz-options">{currentQuestion.a.map((a,i)=><button key={a} className="quiz-option" onClick={()=>chooseAnswer(i)}>{String.fromCharCode(65+i)}. {a}</button>)}</div><p className="game-score">{note}</p></>
  }else if(mode==='Racing'){
