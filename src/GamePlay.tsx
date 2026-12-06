@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 
-type GameInfo = { title: string; category: string; emoji: string }
+type GameInfo = { title: string; category: string; emoji: string; description: string }
 const questions = [
   {q:'Planet terbesar di tata surya?',a:['Mars','Jupiter','Venus','Merkurius'],correct:1},
   {q:'Hasil 12 × 8 adalah?',a:['86','92','96','108'],correct:2},
