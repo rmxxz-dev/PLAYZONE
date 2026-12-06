@@ -1,9 +1,11 @@
 name: PLAYZONE build check
+
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,5 +18,11 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
-      - name: Build production site
+      - name: Check catalog integrity
+        run: npm run test:catalog
+      - name: Report dependency advisories
+        run: |
+          npm audit --json > audit-report.json || true
+          node -e "const a=require('./audit-report.json'); for (const [name, v] of Object.entries(a.vulnerabilities || {})) console.log(name + ': ' + v.severity + ', direct=' + v.isDirect + ', range=' + v.range + ', fix=' + JSON.stringify(v.fixAvailable)); console.log('Total advisories: ' + (a.metadata?.vulnerabilities?.total ?? 0))"
+      - name: TypeScript and production build
         run: npm run build
