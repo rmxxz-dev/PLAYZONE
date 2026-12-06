@@ -31,26 +31,17 @@ export default function GamePlay({game}:{game:GameInfo}){
  const [lane,setLane]=useState(1)
  const [obstacle,setObstacle]=useState(Math.floor(Math.random()*3))
  const [distance,setDistance]=useState(0)
- const [reaction,setReaction]=useState(false)
- const [startedAt,setStartedAt]=useState(0)
- const [lastMs,setLastMs]=useState<number|null>(null)
  const [taps,setTaps]=useState(0)
  const [secret,setSecret]=useState(()=>Math.floor(Math.random()*50)+1)
  const [guess,setGuess]=useState('')
  const [goal,setGoal]=useState(()=>Math.floor(Math.random()*5)+1)
- const [selected,setSelected]=useState<number|null>(null)
  const [sequence,setSequence]=useState<number[]>([])
  const [inputSequence,setInputSequence]=useState<number[]>([])
  const currentQuestion=questions[question%questions.length]
- const reset=()=>{setScore(0);setRound(1);setNote('Game baru dimulai!');setRunning(false);setTarget(randomTarget());setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setTurn(1);setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setReaction(false);setLastMs(null);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSelected(null);setSequence([]);setInputSequence([])}
+ const reset=()=>{setScore(0);setRound(1);setNote('Game baru dimulai!');setRunning(false);setTarget(randomTarget());setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setTurn(1);setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
  const chooseAnswer=(i:number)=>{if(i===currentQuestion.correct){setScore(s=>s+20);setNote('Benar! +20 poin')}else setNote('Belum tepat. Coba soal berikutnya.');setQuestion(q=>q+1);setRound(r=>r+1)}
  const flip=(i:number)=>{if(matched.includes(i)||flipped.includes(i)||flipped.length>=2)return;const next=[...flipped,i];setFlipped(next);if(next.length===2){if(deck[next[0]]===deck[next[1]]){setMatched(m=>[...m,...next]);setScore(s=>s+15);setNote('Pasangan ditemukan! +15 poin');setFlipped([])}else{setNote('Belum cocok, coba pasangan lain.');window.setTimeout(()=>setFlipped([]),650)}}}
  const dropPiece=(col:number)=>{if(!running&&board.some(Boolean)===false)setRunning(true);const next=[...board];let slot=-1;for(let row=5;row>=0;row--){const idx=row*7+col;if(!next[idx]){slot=idx;break}}if(slot<0)return;next[slot]=turn;setBoard(next);const won=winLines.some(line=>line.every(i=>next[i]===turn));if(won){setNote(turn===1?'Kamu menang! +50 poin':'Komputer menang. Coba lagi.');if(turn===1)setScore(s=>s+50);setRunning(false);return}setTurn(turn===1?2:1);if(turn===1){const available=Array.from({length:7},(_,c)=>c).filter(c=>next[c]===0);if(available.length){const cpu=available[Math.floor(Math.random()*available.length)];let pos=-1;for(let row=5;row>=0;row--){const idx=row*7+cpu;if(!next[idx]){pos=idx;break}}if(pos>=0){next[pos]=2;setBoard(next);setTurn(1)}}}setRound(r=>r+1)}
- const tapTarget=(n:number)=>{if(n===target){setScore(s=>s+10);setTarget(randomTarget());setRound(r=>r+1);setNote('Tepat sasaran! +10 poin')}else{setNote('Oops, targetnya '+target+'. Coba lagi!')}}
- const advanceRace=(nextLane:number)=>{if(nextLane===obstacle){setNote('Menabrak rintangan! Balapan diulang.');setDistance(0);setScore(0);setObstacle(Math.floor(Math.random()*3));return}setLane(nextLane);setDistance(d=>d+1);setScore(s=>s+5);setObstacle(Math.floor(Math.random()*3));setNote('Aman! Jarak '+(distance+1)+' · +5 poin')}
- const startReaction=()=>{setReaction(true);setStartedAt(Date.now());setNote('SEKARANG! Tekan tombol secepatnya!')}
- const stopReaction=()=>{if(!reaction)return;const ms=Date.now()-startedAt;setReaction(false);setLastMs(ms);setScore(s=>s+Math.max(1,100-Math.floor(ms/10)));setNote(ms<350?'Refleks luar biasa!': 'Bagus! Coba pecahkan rekor waktumu.')}
- const checkGuess=()=>{const n=Number(guess);if(!n||n<1||n>50){setNote('Masukkan angka 1 sampai 50.');return}if(n===secret){setScore(s=>s+40);setNote('Tepat! Kamu menemukan angka rahasia.');setSecret(Math.floor(Math.random()*50)+1)}else setNote(n<secret?'Terlalu kecil!':'Terlalu besar!')}
  const startSequence=()=>{const seq=Array.from({length:4},()=>Math.floor(Math.random()*4));setSequence(seq);setInputSequence([]);setNote('Hafalkan urutan: '+seq.map(n=>n+1).join(' · '))}
  const addSequence=(n:number)=>{const next=[...inputSequence,n];setInputSequence(next);if(next.length===sequence.length){if(next.every((v,i)=>v===sequence[i])){setScore(s=>s+30);setNote('Urutan benar! +30 poin')}else setNote('Urutan belum tepat. Coba lagi.');setSequence([]);setInputSequence([])}}
  const cardGrid=useMemo(()=>deck.map((v,i)=>({v,i})),[deck])
