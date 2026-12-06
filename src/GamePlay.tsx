@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 type GameInfo = { title: string; category: string; emoji: string; description: string }
 const questions = [
@@ -16,6 +16,32 @@ const makeDeck=()=>[...icons,...icons].sort(()=>Math.random()-.5)
 const randomTarget=()=>Math.floor(Math.random()*5)+1
 const ticTacToeLines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
 const hasTicTacToeWin=(cells:number[],player:number)=>ticTacToeLines.some(line=>line.every(i=>cells[i]===player))
+const getBestTicTacToeMove=(cells:number[])=>{
+ const minimax=(board:number[],cpuTurn:boolean,depth:number):number=>{
+  if(hasTicTacToeWin(board,2))return 10-depth
+  if(hasTicTacToeWin(board,1))return depth-10
+  if(board.every(Boolean))return 0
+  let best=cpuTurn?-Infinity:Infinity
+  for(const i of [4,0,2,6,8,1,3,5,7]){
+   if(board[i]!==0)continue
+   board[i]=cpuTurn?2:1
+   const value=minimax(board,!cpuTurn,depth+1)
+   board[i]=0
+   best=cpuTurn?Math.max(best,value):Math.min(best,value)
+  }
+  return best
+ }
+ let bestMove=-1
+ let bestScore=-Infinity
+ for(const i of [4,0,2,6,8,1,3,5,7]){
+  if(cells[i]!==0)continue
+  cells[i]=2
+  const score=minimax(cells,false,1)
+  cells[i]=0
+  if(score>bestScore){bestScore=score;bestMove=i}
+ }
+ return bestMove
+}
 const hasConnectFourWin=(cells:number[],player:number)=>{
  for(let row=0;row<6;row++)for(let col=0;col<7;col++){
   if(cells[row*7+col]!==player)continue
@@ -45,6 +71,8 @@ export default function GamePlay({game}:{game:GameInfo}){
  const [ticBoard,setTicBoard]=useState<number[]>(Array(9).fill(0))
  const [ticDone,setTicDone]=useState(false)
  const [ticNote,setTicNote]=useState('Kamu mulai dulu.')
+ const [isCpuThinking,setIsCpuThinking]=useState(false)
+ const cpuTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
  const [lane,setLane]=useState(1)
  const [obstacle,setObstacle]=useState(Math.floor(Math.random()*3))
  const [distance,setDistance]=useState(0)
@@ -55,23 +83,32 @@ export default function GamePlay({game}:{game:GameInfo}){
  const [sequence,setSequence]=useState<number[]>([])
  const [inputSequence,setInputSequence]=useState<number[]>([])
  const currentQuestion=questions[question%questions.length]
- const reset=()=>{setScore(0);setRound(1);setNote('Game baru dimulai!');setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setConnectDone(false);setTicBoard(Array(9).fill(0));setTicDone(false);setTicNote('Kamu mulai dulu.');setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
+ const reset=()=>{if(cpuTimer.current!==null){window.clearTimeout(cpuTimer.current);cpuTimer.current=null}setIsCpuThinking(false);setScore(0);setRound(1);setNote('Game baru dimulai!');setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setConnectDone(false);setTicBoard(Array(9).fill(0));setTicDone(false);setTicNote('Kamu mulai dulu.');setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
  const checkGuess=()=>{const n=Number(guess);if(!n||n<1||n>50){setNote('Masukkan angka 1 sampai 50.');return}if(n===secret){setScore(v=>v+40);setNote('Tepat! Kamu menemukan angka rahasia.');setSecret(Math.floor(Math.random()*50)+1);setGuess('')}else setNote(n<secret?'Terlalu kecil!':'Terlalu besar!')}
  const chooseAnswer=(i:number)=>{if(i===currentQuestion.correct){setScore(s=>s+20);setNote('Benar! +20 poin')}else setNote('Belum tepat. Coba soal berikutnya.');setQuestion(q=>q+1);setRound(r=>r+1)}
  const flip=(i:number)=>{if(matched.includes(i)||flipped.includes(i)||flipped.length>=2)return;const next=[...flipped,i];setFlipped(next);if(next.length===2){if(deck[next[0]]===deck[next[1]]){setMatched(m=>[...m,...next]);setScore(s=>s+15);setNote('Pasangan ditemukan! +15 poin');setFlipped([])}else{setNote('Belum cocok, coba pasangan lain.');window.setTimeout(()=>setFlipped([]),650)}}}
  const playTicTacToe=(cell:number)=>{
-  if(ticDone||ticBoard[cell])return
-  const playerMove=[...ticBoard];playerMove[cell]=1
-  if(hasTicTacToeWin(playerMove,1)){setTicBoard(playerMove);setTicDone(true);setScore(v=>v+50);setTicNote('Kamu menang! +50 poin');return}
-  const empty=playerMove.map((v,i)=>v===0?i:-1).filter(i=>i>=0)
-  if(!empty.length){setTicBoard(playerMove);setTicDone(true);setTicNote('Seri! Papan penuh.');return}
-  const cpuCell=empty[Math.floor(Math.random()*empty.length)]
-  playerMove[cpuCell]=2
+  if(ticDone||isCpuThinking||ticBoard[cell])return
+  const playerMove=[...ticBoard]
+  playerMove[cell]=1
   setTicBoard(playerMove)
-  if(hasTicTacToeWin(playerMove,2)){setTicDone(true);setTicNote('Komputer menang. Coba lagi!');return}
+  if(hasTicTacToeWin(playerMove,1)){setTicDone(true);setScore(v=>v+50);setTicNote('Kamu menang! +50 poin');return}
   if(playerMove.every(Boolean)){setTicDone(true);setTicNote('Seri! Papan penuh.');return}
-  setRound(r=>r+1)
-  setTicNote('Giliran kamu.')
+  setIsCpuThinking(true)
+  setTicNote('Komputer sedang berpikir...')
+  cpuTimer.current=window.setTimeout(()=>{
+   const cpuCell=getBestTicTacToeMove(playerMove)
+   if(cpuCell<0){setIsCpuThinking(false);setTicDone(true);setTicNote('Seri! Papan penuh.');return}
+   const next=[...playerMove]
+   next[cpuCell]=2
+   setTicBoard(next)
+   setIsCpuThinking(false)
+   cpuTimer.current=null
+   if(hasTicTacToeWin(next,2)){setTicDone(true);setTicNote('Komputer menang. Coba lagi!');return}
+   if(next.every(Boolean)){setTicDone(true);setTicNote('Seri! Papan penuh.');return}
+   setRound(r=>r+1)
+   setTicNote('Giliran kamu.')
+  },450)
  }
  const dropConnectPiece=(col:number)=>{
   if(connectDone)return
@@ -101,7 +138,7 @@ export default function GamePlay({game}:{game:GameInfo}){
  if(game.title==='Neon Snake'){
   content=<div className="universal-panel"><p>Versi ular: kumpulkan poin dengan menyelesaikan tantangan arah.</p><div className="choice-row">{['⬆️','⬅️','⬇️','➡️'].map(v=><button className="choice-button" key={v} onClick={()=>{setScore(s=>s+5);setNote('Gerakan '+v+' berhasil · +5')}}>{v}</button>)}</div></div>
  }else if(game.title==='Tic Tac Toe'){
-  content=<><p className="game-instructions">{ticNote}</p><div className="tic-board">{ticBoard.map((v,i)=><button key={i} className="tic-cell" disabled={!!v||ticDone} onClick={()=>playTicTacToe(i)}>{v===1?'✕':v===2?'○':''}</button>)}</div>{ticDone&&<button className="filter active" onClick={reset}>Main lagi</button>}</>
+  content=<><p className="game-instructions" aria-live="polite">{isCpuThinking?'Komputer sedang berpikir...':ticNote}</p><div className="tic-board" aria-label="Papan Tic Tac Toe">{ticBoard.map((v,i)=><button key={i} className="tic-cell" aria-label={v===1?'Kotak '+(i+1)+', X':v===2?'Kotak '+(i+1)+', O':'Kotak kosong '+(i+1)} disabled={!!v||ticDone||isCpuThinking} onClick={()=>playTicTacToe(i)}>{v===1?<span className="tic-mark tic-x" aria-hidden="true"/>:v===2?<span className="tic-mark tic-o" aria-hidden="true"/>:null}</button>)}</div>{ticDone&&<button className="filter active" onClick={reset}>Main lagi</button>}</>
  }else if(game.title==='Connect Four'){
   content=<><p className="game-instructions">Pilih kolom. Susun empat keping secara horizontal, vertikal, atau diagonal. Kamu 🔴, komputer 🟡.</p><div className="connect-board">{board.map((v,i)=><button key={i} disabled={connectDone||!!v} onClick={()=>dropConnectPiece(i%7)} className={'connect-cell '+(v===1?'red':v===2?'yellow':'')}>{v===1?'●':v===2?'●':''}</button>)}</div>{connectDone&&<button className="filter active" onClick={reset}>Main lagi</button>}</>
  }else if(game.title==='Memory Flip'){
