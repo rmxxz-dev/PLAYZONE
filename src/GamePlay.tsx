@@ -36,7 +36,6 @@ export default function GamePlay({game}:{game:GameInfo}){
  const [score,setScore]=useState(0)
  const [round,setRound]=useState(1)
  const [note,setNote]=useState('Tekan mulai dan mainkan!')
- const [running,setRunning]=useState(false)
  const [deck,setDeck]=useState(makeDeck)
  const [flipped,setFlipped]=useState<number[]>([])
  const [matched,setMatched]=useState<number[]>([])
@@ -56,7 +55,7 @@ export default function GamePlay({game}:{game:GameInfo}){
  const [sequence,setSequence]=useState<number[]>([])
  const [inputSequence,setInputSequence]=useState<number[]>([])
  const currentQuestion=questions[question%questions.length]
- const reset=()=>{setScore(0);setRound(1);setNote('Game baru dimulai!');setRunning(false);setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setConnectDone(false);setTicBoard(Array(9).fill(0));setTicDone(false);setTicNote('Kamu mulai dulu.');setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
+ const reset=()=>{setScore(0);setRound(1);setNote('Game baru dimulai!');setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setConnectDone(false);setTicBoard(Array(9).fill(0));setTicDone(false);setTicNote('Kamu mulai dulu.');setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
  const checkGuess=()=>{const n=Number(guess);if(!n||n<1||n>50){setNote('Masukkan angka 1 sampai 50.');return}if(n===secret){setScore(v=>v+40);setNote('Tepat! Kamu menemukan angka rahasia.');setSecret(Math.floor(Math.random()*50)+1);setGuess('')}else setNote(n<secret?'Terlalu kecil!':'Terlalu besar!')}
  const chooseAnswer=(i:number)=>{if(i===currentQuestion.correct){setScore(s=>s+20);setNote('Benar! +20 poin')}else setNote('Belum tepat. Coba soal berikutnya.');setQuestion(q=>q+1);setRound(r=>r+1)}
  const flip=(i:number)=>{if(matched.includes(i)||flipped.includes(i)||flipped.length>=2)return;const next=[...flipped,i];setFlipped(next);if(next.length===2){if(deck[next[0]]===deck[next[1]]){setMatched(m=>[...m,...next]);setScore(s=>s+15);setNote('Pasangan ditemukan! +15 poin');setFlipped([])}else{setNote('Belum cocok, coba pasangan lain.');window.setTimeout(()=>setFlipped([]),650)}}}
