@@ -2,18 +2,18 @@
 
 **PLAY MORE. HAVE FUN. LEVEL UP.**
 
-PLAYZONE is a responsive browser-based gaming catalog built with React, TypeScript, Vite, and React Router.
+PLAYZONE is a responsive gaming and entertainment platform built with React, TypeScript, Vite, and React Router.
 
-## Current Stage 1 scope
+## Stage 1 — UI/UX & Foundation
 
 - 57 catalog entries across 7 categories.
 - Responsive home page, category discovery, and game catalog.
 - Search by game title, description, and category.
-- Category filtering and reset.
-- Individual game detail routes.
-- Browser-based mini-game interactions and responsive navigation.
-- Correct 3×3 Tic Tac Toe win detection.
-- Connect Four win detection across horizontal, vertical, and diagonal lines.
+- Category filtering, reset, and safe category deep links.
+- Individual game detail routes and fallback for unknown routes.
+- Responsive desktop navigation, mobile bottom navigation, and footer.
+- Basic interaction previews for the game detail pages.
+- Correct 3×3 Tic Tac Toe prototype and Connect Four four-in-a-row detection.
 - Automated catalog integrity check and production build in GitHub Actions.
 
 ## Run locally
@@ -30,8 +30,8 @@ npm run test:catalog
 npm run build
 ```
 
-GitHub Actions runs both checks on pushes and pull requests.
+GitHub Actions runs both checks on branch pushes and pull requests.
 
-## Stage boundaries
+## Later stages
 
-Stage 1 covers the UI, catalog, routing, responsive layout, basic game interactions, and build validation. Authentication, persistent accounts, online leaderboards, database integration, and admin tools are planned for later stages.
+Full game mechanics for the complete game catalog, authentication, persistent accounts, database integration, online leaderboards, gamification, and admin tools are planned for later stages. Stage 1 interaction previews should not be mistaken for the completed versions of all 57 games.
