@@ -13,7 +13,6 @@ export default function ArcadeMiniGame({ game }: { game: GameInfo }) {
   const [lane, setLane] = useState(1)
   const [hazard, setHazard] = useState(0)
   const [position, setPosition] = useState(2)
-  const [tiles, setTiles] = useState<number[]>([])
   const [hits, setHits] = useState(0)
 
   const title = game.title
@@ -28,7 +27,7 @@ export default function ArcadeMiniGame({ game }: { game: GameInfo }) {
   const start = () => {
     setScore(0); setTime(30); setStarted(true); setOver(false); setHits(0)
     setLane(1); setHazard(Math.floor(Math.random() * 3)); setPosition(2)
-    setTarget(Math.floor(Math.random() * 9)); setTiles([])
+    setTarget(Math.floor(Math.random() * 9))
     setMessage('Game dimulai! Semangat!')
   }
   const finish = (text: string) => { setStarted(false); setOver(true); setMessage(text) }
