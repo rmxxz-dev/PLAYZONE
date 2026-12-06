@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 type GameInfo = { title: string; category: string; emoji: string; description: string }
 const questions = [
@@ -57,6 +57,40 @@ const hasConnectFourWin=(cells:number[],player:number)=>{
  }
  return false
 }
+
+type Point = { x: number; y: number }
+
+function SnakeGame() {
+ const initial:Point[]=[{x:7,y:8},{x:6,y:8},{x:5,y:8}]
+ const [snake,setSnake]=useState<Point[]>(initial)
+ const [food,setFood]=useState<Point>({x:11,y:8})
+ const [direction,setDirection]=useState<Point>({x:1,y:0})
+ const [score,setScore]=useState(0)
+ const [running,setRunning]=useState(false)
+ const [over,setOver]=useState(false)
+ const snakeRef=useRef(snake),foodRef=useRef(food),directionRef=useRef(direction)
+ snakeRef.current=snake;foodRef.current=food;directionRef.current=direction
+ const turn=(dx:number,dy:number)=>{if(dx===-directionRef.current.x&&dy===-directionRef.current.y)return;directionRef.current={x:dx,y:dy};setDirection({x:dx,y:dy});setRunning(true)}
+ const restart=()=>{setSnake(initial);snakeRef.current=initial;setFood({x:11,y:8});foodRef.current={x:11,y:8};setDirection({x:1,y:0});directionRef.current={x:1,y:0};setScore(0);setOver(false);setRunning(false)}
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{const map:Record<string,Point>={ArrowUp:{x:0,y:-1},w:{x:0,y:-1},ArrowDown:{x:0,y:1},s:{x:0,y:1},ArrowLeft:{x:-1,y:0},a:{x:-1,y:0},ArrowRight:{x:1,y:0},d:{x:1,y:0}};const next=map[e.key];if(next){e.preventDefault();turn(next.x,next.y)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[])
+ useEffect(()=>{if(!running||over)return;const timer=window.setInterval(()=>{const body=snakeRef.current,dir=directionRef.current,head=body[0],next={x:head.x+dir.x,y:head.y+dir.y},eating=next.x===foodRef.current.x&&next.y===foodRef.current.y,occupied=eating?body:body.slice(0,-1);if(next.x<0||next.x>=16||next.y<0||next.y>=16||occupied.some(p=>p.x===next.x&&p.y===next.y)){setOver(true);setRunning(false);return}const updated=[next,...body.slice(0,eating?body.length:body.length-1)];snakeRef.current=updated;setSnake(updated);if(eating){setScore(s=>s+10);let nextFood:Point;do{nextFood={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(updated.some(p=>p.x===nextFood.x&&p.y===nextFood.y));foodRef.current=nextFood;setFood(nextFood)}},145);return()=>window.clearInterval(timer)},[running,over])
+ return <div className="arcade-game"><div className="arcade-hud"><b>⭐ {score} PTS</b><span>{over?'GAME OVER':running?'BERMAIN':'SIAP'}</span></div><div className="snake-board-real" role="img" aria-label="Papan Neon Snake">{Array.from({length:256},(_,i)=>{const x=i%16,y=Math.floor(i/16),isHead=snake[0]?.x===x&&snake[0]?.y===y,isBody=snake.some((p,n)=>n>0&&p.x===x&&p.y===y),isFood=food.x===x&&food.y===y;return <span key={i} className={isHead?'snake-head':isBody?'snake-body':isFood?'snake-food':''}>{isFood?'●':''}</span>})}</div><p className="game-instructions">{over?'Ular menabrak! Tekan main lagi.':running?'Gunakan tombol arah atau keyboard.':'Tekan arah untuk mulai. Makan buah dan jangan menabrak!'}</p><div className="snake-controls"><button onClick={()=>turn(0,-1)}>⬆️</button><div><button onClick={()=>turn(-1,0)}>⬅️</button><button onClick={()=>turn(0,1)}>⬇️</button><button onClick={()=>turn(1,0)}>➡️</button></div></div><button className="filter active" onClick={restart}>↻ Main lagi</button></div>
+}
+
+function SpaceShooterGame() {
+ const [player,setPlayer]=useState(4),[enemies,setEnemies]=useState<Point[]>([{x:2,y:1},{x:7,y:2}]),[bullets,setBullets]=useState<Point[]>([])
+ const [score,setScore]=useState(0),[running,setRunning]=useState(false),[over,setOver]=useState(false)
+ const playerRef=useRef(player),enemiesRef=useRef(enemies),bulletsRef=useRef(bullets)
+ playerRef.current=player;enemiesRef.current=enemies;bulletsRef.current=bullets
+ const restart=()=>{setPlayer(4);playerRef.current=4;setEnemies([{x:2,y:1},{x:7,y:2}]);enemiesRef.current=[{x:2,y:1},{x:7,y:2}];setBullets([]);bulletsRef.current=[];setScore(0);setOver(false);setRunning(false)}
+ const move=(dx:number)=>{setRunning(true);setPlayer(p=>{const n=Math.max(0,Math.min(9,p+dx));playerRef.current=n;return n})}
+ const shoot=()=>{if(over)return;setRunning(true);const next=[...bulletsRef.current,{x:playerRef.current,y:9}];bulletsRef.current=next;setBullets(next)}
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();move(-1)}else if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();move(1)}else if(e.key===' '){e.preventDefault();shoot()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[over])
+ useEffect(()=>{if(!running||over)return;const timer=window.setInterval(()=>{let nextEnemies=enemiesRef.current.map(p=>({...p,y:p.y+1}));let nextBullets=bulletsRef.current.map(p=>({...p,y:p.y-1})).filter(p=>p.y>=0);let hits=0;nextBullets=nextBullets.filter(b=>{const idx=nextEnemies.findIndex(e=>e.x===b.x&&e.y===b.y);if(idx<0)return true;nextEnemies.splice(idx,1);hits++;return false});if(nextEnemies.some(e=>e.y>=9)){setOver(true);setRunning(false);return}if(Math.random()<.38)nextEnemies.push({x:Math.floor(Math.random()*10),y:0});if(!nextEnemies.length)nextEnemies.push({x:Math.floor(Math.random()*10),y:0});enemiesRef.current=nextEnemies;bulletsRef.current=nextBullets;setEnemies(nextEnemies);setBullets(nextBullets);if(hits)setScore(s=>s+hits*10)},520);return()=>window.clearInterval(timer)},[running,over])
+ const cells=Array.from({length:120},(_,i)=>{const x=i%10,y=Math.floor(i/10);return {x,y,player:y===10&&x===player,enemy:enemies.some(p=>p.x===x&&p.y===y),bullet:bullets.some(p=>p.x===x&&p.y===y)}})
+ return <div className="arcade-game"><div className="arcade-hud"><b>⭐ {score} PTS</b><span>{over?'GAME OVER':running?'BERTAHAN':'SIAP'}</span></div><div className="shooter-board" role="img" aria-label="Arena Space Shooter">{cells.map((c,i)=><span key={i} className={c.player?'shooter-player':c.enemy?'shooter-enemy':c.bullet?'shooter-bullet':''}>{c.player?'🚀':c.enemy?'👾':c.bullet?'•':''}</span>)}</div><p className="game-instructions">{over?'Musuh berhasil menembus pertahanan. Coba lagi!':'Gerakkan pesawat, tembak musuh, dan jangan biarkan mereka mencapai bawah.'}</p><div className="shooter-controls"><button onClick={()=>move(-1)}>⬅️</button><button className="primary" onClick={shoot}>FIRE 🚀</button><button onClick={()=>move(1)}>➡️</button></div><button className="filter active" onClick={restart}>↻ Main lagi</button></div>
+}
+
 export default function GamePlay({game}:{game:GameInfo}){
  const mode=game.category
  const [score,setScore]=useState(0)
@@ -136,7 +170,9 @@ export default function GamePlay({game}:{game:GameInfo}){
  const cardGrid=useMemo(()=>deck.map((v,i)=>({v,i})),[deck])
  let content
  if(game.title==='Neon Snake'){
-  content=<div className="universal-panel"><p>Versi ular: kumpulkan poin dengan menyelesaikan tantangan arah.</p><div className="choice-row">{['⬆️','⬅️','⬇️','➡️'].map(v=><button className="choice-button" key={v} onClick={()=>{setScore(s=>s+5);setNote('Gerakan '+v+' berhasil · +5')}}>{v}</button>)}</div></div>
+  content=<SnakeGame/>
+ }else if(game.title==='Space Shooter'){
+  content=<SpaceShooterGame/>
  }else if(game.title==='Tic Tac Toe'){
   content=<><p className="game-instructions" aria-live="polite">{isCpuThinking?'Komputer sedang berpikir...':ticNote}</p><div className="tic-board" aria-label="Papan Tic Tac Toe">{ticBoard.map((v,i)=><button key={i} className="tic-cell" aria-label={v===1?'Kotak '+(i+1)+', X':v===2?'Kotak '+(i+1)+', O':'Kotak kosong '+(i+1)} disabled={!!v||ticDone||isCpuThinking} onClick={()=>playTicTacToe(i)}>{v===1?<span className="tic-mark tic-x" aria-hidden="true"/>:v===2?<span className="tic-mark tic-o" aria-hidden="true"/>:null}</button>)}</div>{ticDone&&<button className="filter active" onClick={reset}>Main lagi</button>}</>
  }else if(game.title==='Connect Four'){
