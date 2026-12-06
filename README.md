@@ -12,8 +12,10 @@ PLAYZONE is a responsive gaming and entertainment platform built with React, Typ
 - Category filtering, reset, and safe category deep links.
 - Individual game detail routes and fallback for unknown routes.
 - Responsive desktop navigation, mobile bottom navigation, and footer.
-- Basic interaction previews for the game detail pages.
-- Correct 3×3 Tic Tac Toe prototype and Connect Four four-in-a-row detection.
+- Fully playable Neon Snake with keyboard/touch controls, food, growth, collision, score, and restart.
+- Fully playable Space Shooter with movement, shooting, enemy waves, score, and game-over/restart.
+- Correct 3×3 Tic Tac Toe with player/computer turns, win/draw detection, and replay.
+- Connect Four with horizontal, vertical, and diagonal four-in-a-row detection and replay.
 - Automated catalog integrity check and production build in GitHub Actions.
 
 ## Run locally
