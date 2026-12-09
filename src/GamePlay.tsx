@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import ArcadeMiniGame from './ArcadeMiniGame'
+import PuzzleMiniGame from './PuzzleMiniGame'
 
 type GameInfo = { title: string; category: string; emoji: string; description: string }
 const questions = [
@@ -57,6 +59,40 @@ const hasConnectFourWin=(cells:number[],player:number)=>{
  }
  return false
 }
+
+type Point = { x: number; y: number }
+
+function SnakeGame() {
+ const initial:Point[]=[{x:7,y:8},{x:6,y:8},{x:5,y:8}]
+ const [snake,setSnake]=useState<Point[]>(initial)
+ const [food,setFood]=useState<Point>({x:11,y:8})
+ const [direction,setDirection]=useState<Point>({x:1,y:0})
+ const [score,setScore]=useState(0)
+ const [running,setRunning]=useState(false)
+ const [over,setOver]=useState(false)
+ const snakeRef=useRef(snake),foodRef=useRef(food),directionRef=useRef(direction)
+ snakeRef.current=snake;foodRef.current=food;directionRef.current=direction
+ const turn=(dx:number,dy:number)=>{if(dx===-directionRef.current.x&&dy===-directionRef.current.y)return;directionRef.current={x:dx,y:dy};setDirection({x:dx,y:dy});setRunning(true)}
+ const restart=()=>{setSnake(initial);snakeRef.current=initial;setFood({x:11,y:8});foodRef.current={x:11,y:8};setDirection({x:1,y:0});directionRef.current={x:1,y:0};setScore(0);setOver(false);setRunning(false)}
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{const map:Record<string,Point>={ArrowUp:{x:0,y:-1},w:{x:0,y:-1},ArrowDown:{x:0,y:1},s:{x:0,y:1},ArrowLeft:{x:-1,y:0},a:{x:-1,y:0},ArrowRight:{x:1,y:0},d:{x:1,y:0}};const next=map[e.key];if(next){e.preventDefault();turn(next.x,next.y)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[])
+ useEffect(()=>{if(!running||over)return;const timer=window.setInterval(()=>{const body=snakeRef.current,dir=directionRef.current,head=body[0],next={x:head.x+dir.x,y:head.y+dir.y},eating=next.x===foodRef.current.x&&next.y===foodRef.current.y,occupied=eating?body:body.slice(0,-1);if(next.x<0||next.x>=16||next.y<0||next.y>=16||occupied.some(p=>p.x===next.x&&p.y===next.y)){setOver(true);setRunning(false);return}const updated=[next,...body.slice(0,eating?body.length:body.length-1)];snakeRef.current=updated;setSnake(updated);if(eating){setScore(s=>s+10);let nextFood:Point;do{nextFood={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(updated.some(p=>p.x===nextFood.x&&p.y===nextFood.y));foodRef.current=nextFood;setFood(nextFood)}},145);return()=>window.clearInterval(timer)},[running,over])
+ return <div className="arcade-game"><div className="arcade-hud"><b>⭐ {score} PTS</b><span>{over?'GAME OVER':running?'BERMAIN':'SIAP'}</span></div><div className="snake-board-real" role="img" aria-label="Papan Neon Snake">{Array.from({length:256},(_,i)=>{const x=i%16,y=Math.floor(i/16),isHead=snake[0]?.x===x&&snake[0]?.y===y,isBody=snake.some((p,n)=>n>0&&p.x===x&&p.y===y),isFood=food.x===x&&food.y===y;return <span key={i} className={isHead?'snake-head':isBody?'snake-body':isFood?'snake-food':''}>{isFood?'●':''}</span>})}</div><p className="game-instructions">{over?'Ular menabrak! Tekan main lagi.':running?'Gunakan tombol arah atau keyboard.':'Tekan arah untuk mulai. Makan buah dan jangan menabrak!'}</p><div className="snake-controls"><button onClick={()=>turn(0,-1)}>⬆️</button><div><button onClick={()=>turn(-1,0)}>⬅️</button><button onClick={()=>turn(0,1)}>⬇️</button><button onClick={()=>turn(1,0)}>➡️</button></div></div><button className="filter active" onClick={restart}>↻ Main lagi</button></div>
+}
+
+function SpaceShooterGame() {
+ const [player,setPlayer]=useState(4),[enemies,setEnemies]=useState<Point[]>([{x:2,y:1},{x:7,y:2}]),[bullets,setBullets]=useState<Point[]>([])
+ const [score,setScore]=useState(0),[running,setRunning]=useState(false),[over,setOver]=useState(false)
+ const playerRef=useRef(player),enemiesRef=useRef(enemies),bulletsRef=useRef(bullets)
+ playerRef.current=player;enemiesRef.current=enemies;bulletsRef.current=bullets
+ const restart=()=>{setPlayer(4);playerRef.current=4;setEnemies([{x:2,y:1},{x:7,y:2}]);enemiesRef.current=[{x:2,y:1},{x:7,y:2}];setBullets([]);bulletsRef.current=[];setScore(0);setOver(false);setRunning(false)}
+ const move=(dx:number)=>{setRunning(true);setPlayer(p=>{const n=Math.max(0,Math.min(9,p+dx));playerRef.current=n;return n})}
+ const shoot=()=>{if(over)return;setRunning(true);const next=[...bulletsRef.current,{x:playerRef.current,y:9}];bulletsRef.current=next;setBullets(next)}
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();move(-1)}else if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();move(1)}else if(e.key===' '){e.preventDefault();shoot()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[over])
+ useEffect(()=>{if(!running||over)return;const timer=window.setInterval(()=>{let nextEnemies=enemiesRef.current.map(p=>({...p,y:p.y+1}));let nextBullets=bulletsRef.current.map(p=>({...p,y:p.y-1})).filter(p=>p.y>=0);let hits=0;nextBullets=nextBullets.filter(b=>{const idx=nextEnemies.findIndex(e=>e.x===b.x&&e.y===b.y);if(idx<0)return true;nextEnemies.splice(idx,1);hits++;return false});if(nextEnemies.some(e=>e.y>=9)){setOver(true);setRunning(false);return}if(Math.random()<.38)nextEnemies.push({x:Math.floor(Math.random()*10),y:0});if(!nextEnemies.length)nextEnemies.push({x:Math.floor(Math.random()*10),y:0});enemiesRef.current=nextEnemies;bulletsRef.current=nextBullets;setEnemies(nextEnemies);setBullets(nextBullets);if(hits)setScore(s=>s+hits*10)},520);return()=>window.clearInterval(timer)},[running,over])
+ const cells=Array.from({length:120},(_,i)=>{const x=i%10,y=Math.floor(i/10);return {x,y,player:y===10&&x===player,enemy:enemies.some(p=>p.x===x&&p.y===y),bullet:bullets.some(p=>p.x===x&&p.y===y)}})
+ return <div className="arcade-game"><div className="arcade-hud"><b>⭐ {score} PTS</b><span>{over?'GAME OVER':running?'BERTAHAN':'SIAP'}</span></div><div className="shooter-board" role="img" aria-label="Arena Space Shooter">{cells.map((c,i)=><span key={i} className={c.player?'shooter-player':c.enemy?'shooter-enemy':c.bullet?'shooter-bullet':''}>{c.player?'🚀':c.enemy?'👾':c.bullet?'•':''}</span>)}</div><p className="game-instructions">{over?'Musuh berhasil menembus pertahanan. Coba lagi!':'Gerakkan pesawat, tembak musuh, dan jangan biarkan mereka mencapai bawah.'}</p><div className="shooter-controls"><button onClick={()=>move(-1)}>⬅️</button><button className="primary" onClick={shoot}>FIRE 🚀</button><button onClick={()=>move(1)}>➡️</button></div><button className="filter active" onClick={restart}>↻ Main lagi</button></div>
+}
+
 export default function GamePlay({game}:{game:GameInfo}){
  const mode=game.category
  const [score,setScore]=useState(0)
@@ -76,14 +112,13 @@ export default function GamePlay({game}:{game:GameInfo}){
  const [lane,setLane]=useState(1)
  const [obstacle,setObstacle]=useState(Math.floor(Math.random()*3))
  const [distance,setDistance]=useState(0)
- const [taps,setTaps]=useState(0)
  const [secret,setSecret]=useState(()=>Math.floor(Math.random()*50)+1)
  const [guess,setGuess]=useState('')
  const [goal,setGoal]=useState(()=>Math.floor(Math.random()*5)+1)
  const [sequence,setSequence]=useState<number[]>([])
  const [inputSequence,setInputSequence]=useState<number[]>([])
  const currentQuestion=questions[question%questions.length]
- const reset=()=>{if(cpuTimer.current!==null){window.clearTimeout(cpuTimer.current);cpuTimer.current=null}setIsCpuThinking(false);setScore(0);setRound(1);setNote('Game baru dimulai!');setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setConnectDone(false);setTicBoard(Array(9).fill(0));setTicDone(false);setTicNote('Kamu mulai dulu.');setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setTaps(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
+ const reset=()=>{if(cpuTimer.current!==null){window.clearTimeout(cpuTimer.current);cpuTimer.current=null}setIsCpuThinking(false);setScore(0);setRound(1);setNote('Game baru dimulai!');setDeck(makeDeck());setFlipped([]);setMatched([]);setQuestion(0);setBoard(Array(42).fill(0));setConnectDone(false);setTicBoard(Array(9).fill(0));setTicDone(false);setTicNote('Kamu mulai dulu.');setLane(1);setObstacle(Math.floor(Math.random()*3));setDistance(0);setSecret(Math.floor(Math.random()*50)+1);setGuess('');setGoal(randomTarget());setSequence([]);setInputSequence([])}
  const checkGuess=()=>{const n=Number(guess);if(!n||n<1||n>50){setNote('Masukkan angka 1 sampai 50.');return}if(n===secret){setScore(v=>v+40);setNote('Tepat! Kamu menemukan angka rahasia.');setSecret(Math.floor(Math.random()*50)+1);setGuess('')}else setNote(n<secret?'Terlalu kecil!':'Terlalu besar!')}
  const chooseAnswer=(i:number)=>{if(i===currentQuestion.correct){setScore(s=>s+20);setNote('Benar! +20 poin')}else setNote('Belum tepat. Coba soal berikutnya.');setQuestion(q=>q+1);setRound(r=>r+1)}
  const flip=(i:number)=>{if(matched.includes(i)||flipped.includes(i)||flipped.length>=2)return;const next=[...flipped,i];setFlipped(next);if(next.length===2){if(deck[next[0]]===deck[next[1]]){setMatched(m=>[...m,...next]);setScore(s=>s+15);setNote('Pasangan ditemukan! +15 poin');setFlipped([])}else{setNote('Belum cocok, coba pasangan lain.');window.setTimeout(()=>setFlipped([]),650)}}}
@@ -136,7 +171,13 @@ export default function GamePlay({game}:{game:GameInfo}){
  const cardGrid=useMemo(()=>deck.map((v,i)=>({v,i})),[deck])
  let content
  if(game.title==='Neon Snake'){
-  content=<div className="universal-panel"><p>Versi ular: kumpulkan poin dengan menyelesaikan tantangan arah.</p><div className="choice-row">{['⬆️','⬅️','⬇️','➡️'].map(v=><button className="choice-button" key={v} onClick={()=>{setScore(s=>s+5);setNote('Gerakan '+v+' berhasil · +5')}}>{v}</button>)}</div></div>
+  content=<SnakeGame/>
+ }else if(game.title==='Space Shooter'){
+  content=<SpaceShooterGame/>
+ }else if(['Brick Breaker','Whack-a-Mole','Dodge Drop','Flappy Rocket','Bubble Pop','Meteor Escape','Fruit Slice','Light Runner','Music Tiles'].includes(game.title)){
+  content=<ArcadeMiniGame game={game}/>
+ }else if(['2048','Slide Number','Minesweeper','Color Match'].includes(game.title)){
+  content=<PuzzleMiniGame game={game}/>
  }else if(game.title==='Tic Tac Toe'){
   content=<><p className="game-instructions" aria-live="polite">{isCpuThinking?'Komputer sedang berpikir...':ticNote}</p><div className="tic-board" aria-label="Papan Tic Tac Toe">{ticBoard.map((v,i)=><button key={i} className="tic-cell" aria-label={v===1?'Kotak '+(i+1)+', X':v===2?'Kotak '+(i+1)+', O':'Kotak kosong '+(i+1)} disabled={!!v||ticDone||isCpuThinking} onClick={()=>playTicTacToe(i)}>{v===1?<span className="tic-mark tic-x" aria-hidden="true"/>:v===2?<span className="tic-mark tic-o" aria-hidden="true"/>:null}</button>)}</div>{ticDone&&<button className="filter active" onClick={reset}>Main lagi</button>}</>
  }else if(game.title==='Connect Four'){
@@ -162,7 +203,7 @@ export default function GamePlay({game}:{game:GameInfo}){
  }else if(game.title==='Reaction Test'||game.title==='Tap Challenge'||game.title==='Music Tiles'||game.title==='Whack-a-Mole'||game.title==='Coin Flip'||game.title==='Dice Duel'||game.title==='Daily Quiz'||game.title==='Trivia Arena'||game.title==='Math Rush'||game.title==='Word Scramble'||game.title==='Word Search'||game.title==='Quick Crossword'||game.title==='2048'||game.title==='Sudoku'||game.title==='Minesweeper'||game.title==='Mini Golf'||game.title==='Penalty Kick'||game.title==='Basket Shot'||game.title==='Table Tennis'||game.title==='Bowling Star'||game.title==='Drift Racer'||game.title==='Tower Builder'||game.title==='Chess Mini'||game.title==='Checkers'||game.title==='Connect Four'){
   content=<><p className="game-instructions">{note}</p><div className="target-number">{game.emoji}</div><div className="choice-row">{[1,2,3].map(n=><button className="choice-button" key={n} onClick={()=>{setScore(s=>s+10*n);setRound(r=>r+1);setNote('Aksi berhasil! +'+(10*n)+' poin')}}>{['▶️','⚡','🏆'][n-1]}<small>{['Main','Cepat','Bonus'][n-1]}</small></button>)}</div></>
  }else{
-  content=<><p className="game-instructions">{note}</p><div className="target-number">{game.emoji}</div><button className="primary" onClick={()=>{setTaps(t=>t+1);setScore(s=>s+1);setNote('Tap berhasil! Total tap: '+(taps+1))}}>TAP TO PLAY</button><p className="game-score">Tap: {taps}</p></>
+  content=<><p className="game-instructions">{game.description}</p><div className="target-number">{game.emoji}</div><p className="game-score">Mode permainan ini sedang disiapkan untuk mekanik yang sesuai.</p></>
  }
  return <section className="play-shell"><div className="play-top"><span className="game-category">{game.category} · {game.title}</span><button className="filter" onClick={reset}>↻ Reset</button></div><div className="play-status"><span>⭐ {score} PTS</span><span>ROUND {round}</span></div>{content}<p className="game-score">{note}</p></section>
 }

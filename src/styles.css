@@ -23,3 +23,23 @@
 .tic-cell:disabled,.connect-cell:disabled{cursor:default;opacity:.86}
 .tic-cell:not(:disabled):hover,.connect-cell:not(:disabled):hover{filter:brightness(1.2)}
 @media(max-width:420px){.tic-board{gap:6px}.tic-cell{font-size:34px}.connect-board{gap:2px;padding:5px}}
+
+
+.arcade-game{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.arcade-game .arcade-hud{width:min(100%,420px);display:flex;justify-content:space-between;padding:11px 14px;border-radius:10px;background:#0b1424;color:#91baff;font-size:12px;font-weight:800;letter-spacing:.06em}
+.snake-board-real{width:min(100%,380px);aspect-ratio:1;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(16,minmax(0,1fr));gap:2px;padding:7px;border:1px solid #36537c;border-radius:13px;background:#07101d;touch-action:pan-y}
+.snake-board-real span{min-width:0;min-height:0;border-radius:3px;background:#142238}
+.snake-board-real .snake-head{background:#b4ff73;box-shadow:0 0 10px #a8ff6b99}
+.snake-board-real .snake-body{background:#39c99a;box-shadow:0 0 7px #39c99a66}
+.snake-board-real .snake-food{display:grid;place-items:center;color:#ff637c;font-size:clamp(9px,2.4vw,18px);background:#3a1c35}
+.snake-controls,.shooter-controls{display:flex;flex-direction:column;align-items:center;gap:7px}
+.snake-controls>div{display:flex;gap:7px}
+.snake-controls button,.shooter-controls>button:not(.primary){width:58px;height:48px;border:1px solid #557bb655;border-radius:11px;background:#1b2b48;color:white;font-size:20px}
+.shooter-board{width:min(100%,390px);aspect-ratio:10/12;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));gap:3px;padding:8px;border:1px solid #36537c;border-radius:13px;background:radial-gradient(ellipse at top,#1a3154,#07101d 75%)}
+.shooter-board span{display:grid;place-items:center;min-width:0;min-height:0;border-radius:5px;color:#fff;font-size:clamp(10px,3vw,21px)}
+.shooter-board .shooter-player{background:#244b78;box-shadow:0 0 12px #529bff66}
+.shooter-board .shooter-enemy{background:#48243e;box-shadow:0 0 10px #ff527a66}
+.shooter-board .shooter-bullet{color:#ffe77a;font-size:22px;text-shadow:0 0 10px #ffe77a}
+.shooter-controls{flex-direction:row;justify-content:center;gap:12px}
+.shooter-controls .primary{min-height:48px;padding:0 22px}
+@media(max-width:520px){.snake-board-real{width:min(100%,340px);gap:2px;padding:5px}.shooter-board{width:min(100%,340px)}.snake-controls button,.shooter-controls>button:not(.primary){width:54px;height:46px}}

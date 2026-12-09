@@ -12,9 +12,17 @@ PLAYZONE is a responsive gaming and entertainment platform built with React, Typ
 - Category filtering, reset, and safe category deep links.
 - Individual game detail routes and fallback for unknown routes.
 - Responsive desktop navigation, mobile bottom navigation, and footer.
-- Basic interaction previews for the game detail pages.
-- Correct 3×3 Tic Tac Toe prototype and Connect Four four-in-a-row detection.
+- Playable Neon Snake and Space Shooter.
+- Correct 3×3 Tic Tac Toe with player/computer turns, win/draw detection, and replay.
+- Connect Four with horizontal, vertical, and diagonal four-in-a-row detection and replay.
 - Automated catalog integrity check and production build in GitHub Actions.
+
+## Stage 2 — Arcade gameplay expansion (in progress)
+
+- Add playable browser mechanics for Brick Breaker, Whack-a-Mole, Dodge Drop, Flappy Rocket, Bubble Pop, Meteor Escape, Fruit Slice, Light Runner, and Music Tiles.
+- Keep the existing 57-game catalog, routes, visual identity, and mobile navigation.
+- Use timed rounds, scoring, restart, and touch-friendly controls.
+- Expand the remaining Puzzle, Brain, Casual, Sports, Racing, and Strategy games in subsequent Stage 2 batches.
 
 ## Run locally
 
@@ -34,4 +42,4 @@ GitHub Actions runs both checks on branch pushes and pull requests.
 
 ## Later stages
 
-Full game mechanics for the complete game catalog, authentication, persistent accounts, database integration, online leaderboards, gamification, and admin tools are planned for later stages. Stage 1 interaction previews should not be mistaken for the completed versions of all 57 games.
+Authentication, persistent accounts, database integration, online leaderboards, broader gamification, and admin tools are planned after the core game mechanics are complete. Current game scores are session-only and are not an online leaderboard.
