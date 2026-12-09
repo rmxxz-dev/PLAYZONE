@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ArcadeMiniGame from './ArcadeMiniGame'
 import PuzzleMiniGame from './PuzzleMiniGame'
+import PuzzleAdvanced from './PuzzleAdvanced'
 
 type GameInfo = { title: string; category: string; emoji: string; description: string }
 const questions = [
@@ -176,6 +177,8 @@ export default function GamePlay({game}:{game:GameInfo}){
   content=<SpaceShooterGame/>
  }else if(['Brick Breaker','Whack-a-Mole','Dodge Drop','Flappy Rocket','Bubble Pop','Meteor Escape','Fruit Slice','Light Runner','Music Tiles'].includes(game.title)){
   content=<ArcadeMiniGame game={game}/>
+ }else if(['Sudoku','Jigsaw Mini','Unblock Me','Pipe Connect'].includes(game.title)){
+  content=<PuzzleAdvanced game={game}/>
  }else if(['2048','Slide Number','Minesweeper','Color Match'].includes(game.title)){
   content=<PuzzleMiniGame game={game}/>
  }else if(game.title==='Tic Tac Toe'){
