@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ArcadeMiniGame from './ArcadeMiniGame'
+import PuzzleMiniGame from './PuzzleMiniGame'
 
 type GameInfo = { title: string; category: string; emoji: string; description: string }
 const questions = [
@@ -175,6 +176,8 @@ export default function GamePlay({game}:{game:GameInfo}){
   content=<SpaceShooterGame/>
  }else if(['Brick Breaker','Whack-a-Mole','Dodge Drop','Flappy Rocket','Bubble Pop','Meteor Escape','Fruit Slice','Light Runner','Music Tiles'].includes(game.title)){
   content=<ArcadeMiniGame game={game}/>
+ }else if(['2048','Slide Number','Minesweeper','Color Match'].includes(game.title)){
+  content=<PuzzleMiniGame game={game}/>
  }else if(game.title==='Tic Tac Toe'){
   content=<><p className="game-instructions" aria-live="polite">{isCpuThinking?'Komputer sedang berpikir...':ticNote}</p><div className="tic-board" aria-label="Papan Tic Tac Toe">{ticBoard.map((v,i)=><button key={i} className="tic-cell" aria-label={v===1?'Kotak '+(i+1)+', X':v===2?'Kotak '+(i+1)+', O':'Kotak kosong '+(i+1)} disabled={!!v||ticDone||isCpuThinking} onClick={()=>playTicTacToe(i)}>{v===1?<span className="tic-mark tic-x" aria-hidden="true"/>:v===2?<span className="tic-mark tic-o" aria-hidden="true"/>:null}</button>)}</div>{ticDone&&<button className="filter active" onClick={reset}>Main lagi</button>}</>
  }else if(game.title==='Connect Four'){
