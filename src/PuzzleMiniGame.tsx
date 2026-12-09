@@ -55,14 +55,12 @@ export default function PuzzleMiniGame({ game }: { game: { title: string; emoji:
   const [won,setWon]=useState(false)
   const [score,setScore]=useState(0)
   const [target,setTarget]=useState('BIRU')
-  const [color,setColor]=useState('')
   const [round,setRound]=useState(1)
   const colors=['MERAH','BIRU','HIJAU','KUNING']
   const colorsEmoji=['🟥','🟦','🟩','🟨']
-  const targetIndex=colors.indexOf(target)
   const mineCount=mines.filter(c=>c.flag).length
   const opened=mines.filter(c=>c.open&&!c.mine).length
-  const reset=()=>{setScore(0);setRound(1);setWon(false);setLost(false);setBoard2048(blank2048());setSlide(shufflePuzzle());setMines(makeMines());setTarget(colors[Math.floor(Math.random()*4)]);setColor('')}
+  const reset=()=>{setScore(0);setRound(1);setWon(false);setLost(false);setBoard2048(blank2048());setSlide(shufflePuzzle());setMines(makeMines());setTarget(colors[Math.floor(Math.random()*4)])}
   const openMine=(i:number)=>{if(lost||won||mines[i].open)return;const next=mines.map(c=>({...c}));if(next[i].flag)return;next[i].open=true;if(next[i].mine){setLost(true);next.forEach(c=>{if(c.mine)c.open=true});setMines(next);return}setScore(s=>s+10);if(next.filter(c=>!c.mine&&c.open).length===30)setWon(true);setMines(next)}
   const flagMine=(i:number)=>{if(lost||won||mines[i].open)return;setMines(old=>old.map((c,n)=>n===i?{...c,flag:!c.flag}:c))}
   const moveSlide=(i:number)=>{const z=slide.indexOf(0);if(Math.abs(Math.floor(z/3)-Math.floor(i/3))+Math.abs(z%3-i%3)!==1||won)return;const next=[...slide];[next[z],next[i]]=[next[i],next[z]];setSlide(next);if(next.every((v,n)=>v===(n===8?0:n+1))){setWon(true);setScore(s=>s+100)}}
